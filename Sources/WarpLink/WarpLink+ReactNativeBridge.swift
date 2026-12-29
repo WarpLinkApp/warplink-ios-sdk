@@ -33,8 +33,7 @@ extension WarpLink {
     /// cancelled attempt still on the wire settles through the normal
     /// retry-exhausted path with `.networkError(URLError.cancelled)`, which the
     /// bridge maps to `E_NETWORK_ERROR`, the same code Android's own
-    /// cancellation produces for a network that never actually failed
-    /// (warplink-3f0f).
+    /// cancellation produces for a network that never actually failed.
     @_spi(ReactNative)
     public static func resolveFromReactNativeBridge(
         _ url: URL,

@@ -101,6 +101,9 @@ extension APIClient {
             "fingerprint_version": "enriched",
             "sdk_version": sdkVersion,
             "is_reinstall": isReinstall,
+            // On every request, not only with Tether fields: the server stores it
+            // on the attempt row to tell native iOS from a wrapper.
+            "sdk_platform": TetherServices.sdkPlatform,
         ]
         if let signals = signals { writeRawSignals(signals, to: &body) }
         if let attemptNumber = attemptNumber {
@@ -141,8 +144,15 @@ extension APIClient {
         switch http.statusCode {
         case 200:
             return AttributionResponse.decode(data: data)
-        case 401, 403:
+        case 401:
             return .failure(.invalidApiKey)
+        case 403:
+            // A 403 is a rejected key, or a valid key tied to another app, and
+            // only the body's error code tells them apart.
+            return .failure(
+                APIErrorBody(data: data).code == APIErrorBody.keyAppMismatchCode
+                    ? .keyAppMismatch : .invalidApiKey
+            )
         case RateLimit.statusCode:
             return .failure(RateLimit.error(for: http))
         default:

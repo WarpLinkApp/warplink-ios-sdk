@@ -7,7 +7,7 @@ import XCTest
 /// the superseded call is a promise JS is awaiting, so it must still answer
 /// rather than go quiet.
 ///
-/// warplink-3f0f: without this, a superseded tap kept retrying on the wire for
+/// Without this, a superseded tap kept retrying on the wire for
 /// its whole twelve second budget and could resolve successfully after JS had
 /// already moved on, billing a link the user never saw delivered.
 final class ReactNativeBridgeResolveTests: XCTestCase {

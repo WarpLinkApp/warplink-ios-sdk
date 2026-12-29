@@ -8,8 +8,7 @@ import XCTest
 /// on a still-wanted attempt's connection". A tap on a physical iPhone that had
 /// been backgrounded about 57s reused a dead connection, failed in 12ms with
 /// `URLError(.cancelled)`, and was never retried: the user had to tap again.
-/// Measured on iPhone 17 Pro, iOS 26.6.2, TestFlight build 1.1.0 (1). Bead:
-/// warplink-i7oa.
+/// Measured on iPhone 17 Pro, iOS 26.6.2, TestFlight build 1.1.0 (1).
 ///
 /// These tests reproduce the OS-cancelled failure directly from the transport,
 /// never through this SDK's own `.cancel()`, which is what makes them prove the

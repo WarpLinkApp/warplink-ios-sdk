@@ -39,6 +39,16 @@ WarpLink.configure(apiKey: "wl_live_yoursdkkeyhere000000000000000000")
 
 ---
 
+### `.keyAppMismatch`
+
+**When:** The server answers `403` with the code `KEY_APP_MISMATCH`. The SDK key is valid, but it is tied to a different app than the one that sent the request. This can come from a deferred check, a pasted invitation or a referral claim.
+
+**Fix:** Use the SDK key created for this app, under **Keys** > **SDK keys** in the dashboard. A key cannot be moved to another app after it is created. The SDK does not retry this error.
+
+A `403` with any other code, and every `401`, is still reported as `.invalidApiKey`.
+
+---
+
 ### `.networkError(Error)`
 
 **When:** A network request fails: no internet connectivity, DNS resolution failure, or request timeout.
@@ -162,6 +172,10 @@ func handleWarpLinkError(_ error: WarpLinkError) {
     case .invalidApiKey:
         // API key revoked or incorrect
         showAlert("Authentication error. Please update the app.")
+
+    case .keyAppMismatch:
+        // Programming error: the SDK key belongs to a different app
+        assertionFailure("Use the WarpLink SDK key created for this app")
 
     case .networkError(let underlyingError):
         // No connectivity or timeout

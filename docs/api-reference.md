@@ -15,7 +15,7 @@ public final class WarpLink
 #### `sdkVersion`
 
 ```swift
-public static let sdkVersion: String // "1.4.1"
+public static let sdkVersion: String // "1.5.0"
 ```
 
 The current SDK version string.
@@ -143,7 +143,7 @@ Run the deferred deep link check on demand (called for you when `autoDeferredChe
 - A failed attempt (e.g. offline) is not treated as complete, so a later call retries. The completion marker is scoped to one install, so a reinstall runs the check again and reports itself with `is_reinstall`.
 - A matched deep link has `isDeferred: true` plus `matchType`, `matchConfidence`, and `matchGuaranteed`.
 
-**Errors:** `.notConfigured`, `.networkError`, `.serverError`, `.invalidApiKey`, `.decodingError`.
+**Errors:** `.notConfigured`, `.networkError`, `.serverError`, `.invalidApiKey`, `.keyAppMismatch`, `.decodingError`.
 
 ---
 
@@ -341,6 +341,7 @@ public enum WarpLinkError: Error, LocalizedError
 | `.notConfigured` | SDK used before `configure()` was called. |
 | `.invalidApiKeyFormat` | SDK key format is invalid (`wl_live_`/`wl_test_` + 32 alphanumeric). |
 | `.invalidApiKey` | SDK key was rejected by the server. It was revoked, mistyped, or is an API key. |
+| `.keyAppMismatch` | The SDK key is valid but tied to a different app. Use the SDK key created for this app. |
 | `.networkError(Error)` | Network request failed with an underlying error. |
 | `.serverError(statusCode: Int, message: String)` | API returned an error response. |
 | `.invalidURL` | The URL is not a valid WarpLink Universal Link. |

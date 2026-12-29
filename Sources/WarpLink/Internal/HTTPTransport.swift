@@ -37,10 +37,10 @@ protocol HTTPTransport {
     /// goes out on a new one.
     ///
     /// Called when an attempt's watchdog fires, because a timeout is one
-    /// failure that says the connection itself may be dead (bead: warplink-qr6k),
+    /// failure that says the connection itself may be dead,
     /// and also when an attempt ends in `URLError(.cancelled)` that the
     /// watchdog did not cause, because a connection that died while the app was
-    /// suspended reports that same code (bead: warplink-i7oa). Over HTTP/2
+    /// suspended reports that same code. Over HTTP/2
     /// every request to a host shares one pooled connection, and cancelling a
     /// task resets only its stream, so without this a retry rides the same
     /// dead connection as the attempt it replaces.

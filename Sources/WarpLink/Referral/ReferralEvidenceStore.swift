@@ -31,6 +31,7 @@ final class ReferralEvidenceStore {
     }
 
     var evidence: ReferralEvidence {
+        // A stored value that no longer decodes reads as no evidence.
         guard let data = defaults.data(forKey: key),
               let stored = try? JSONDecoder().decode(ReferralEvidence.self, from: data)
         else { return ReferralEvidence() }
@@ -78,6 +79,7 @@ final class ReferralEvidenceStore {
         defer { lock.unlock() }
         var current = evidence
         change(&current)
+        // An unencodable record is not persisted; the previous value stays.
         if let data = try? JSONEncoder().encode(current) {
             defaults.set(data, forKey: key)
         }

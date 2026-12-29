@@ -5,6 +5,38 @@ All notable changes to the WarpLink iOS SDK will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.5.0] - 2026-12-29
+
+### Added
+
+- **`WarpLinkError.keyAppMismatch`.** A `403` with the code `KEY_APP_MISMATCH`
+  now has its own error. Before, it was reported as `.invalidApiKey`, which sent
+  you to check a key that was valid. The SDK key is tied to a different app: use
+  the SDK key created for this app. It applies to the deferred check, a pasted
+  invitation and a referral claim. A `403` with any other code, and every `401`,
+  still reports `.invalidApiKey`. Add the new case to any exhaustive `switch`
+  over `WarpLinkError`.
+
+### Changed
+
+- The iOS SDK version matches the Android, React Native and Flutter SDKs at
+  1.5.0. The Google Play install referrer update has no effect on iOS.
+- A referral claim or a pasted invitation that gets a `403` with any other code
+  now reports `.invalidApiKey`, like a `401` and like the deferred check. It
+  reported `.serverError(statusCode: 403, ...)`. Check for `.invalidApiKey`
+  where you handled that `403` as a server error.
+- `MatchMethod` has a new case, `.referrer`. A match that the server stored as
+  `referrer` (a plain link ID from the Play install referrer) no longer reads
+  as `.androidReferrer`, which now means an invitation token only. Code that
+  switches over `MatchMethod` needs a case for `.referrer`.
+
+### Fixed
+
+- Every attribution request now carries `sdk_platform`. It was sent only with
+  the Tether fields.
+
 ## [1.4.1] - 2026-11-22
 
 ### Changed

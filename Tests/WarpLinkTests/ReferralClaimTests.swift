@@ -189,17 +189,15 @@ final class ReferralClaimTests: ReferralTestCase {
         XCTAssertEqual(store.evidence.recoveryToken, "newer")
     }
 
-    func testAKeyScopeRefusalIsAFailureWithTheServerMessage() {
+    // conformance: WL-S76
+    func testAKeyScopeRefusalIsAnInvalidKey() {
         configure(transport {
-            ReferralWire.answer(403, ["error": ["code": "KEY_APP_MISMATCH", "message": "wrong app"]], for: $0)
+            ReferralWire.answer(403, ["error": ["code": "KEY_TYPE_FORBIDDEN", "message": "wrong key"]], for: $0)
         })
 
-        guard case let .failure(.serverError(status, message))? = claim() else {
-            return XCTFail("expected a failure")
+        guard case .failure(.invalidApiKey)? = claim() else {
+            return XCTFail("expected invalidApiKey")
         }
-
-        XCTAssertEqual(status, 403)
-        XCTAssertEqual(message, "wrong app")
     }
 
     func testClaimingBeforeConfigureFailsAsNotConfigured() {

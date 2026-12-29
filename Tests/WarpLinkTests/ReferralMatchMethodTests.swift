@@ -1,7 +1,8 @@
 import XCTest
 @testable import WarpLink
 
-/// The server names the install referrer match `referrer`. Older rows say `android_referrer`.
+/// `android_referrer` is an invitation token from the Play referrer. `referrer` is a plain link id
+/// from the Play referrer. Each reads as its own method.
 final class ReferralMatchMethodTests: XCTestCase {
 
     private func decode(_ method: String) throws -> WarpLinkDeepLink {
@@ -10,9 +11,10 @@ final class ReferralMatchMethodTests: XCTestCase {
     }
 
     // conformance: WL-S46
-    func testReferrerAndAndroidReferrerReadAsTheSameMethod() {
-        XCTAssertEqual(MatchMethod(rawValue: "referrer"), .androidReferrer)
+    func testReferrerAndAndroidReferrerReadAsDifferentMethods() {
+        XCTAssertEqual(MatchMethod(rawValue: "referrer"), .referrer)
         XCTAssertEqual(MatchMethod(rawValue: "android_referrer"), .androidReferrer)
+        XCTAssertNotEqual(MatchMethod.referrer, MatchMethod.androidReferrer)
     }
 
     // conformance: WL-S46
@@ -23,13 +25,13 @@ final class ReferralMatchMethodTests: XCTestCase {
 
     // conformance: WL-S46
     func testACachedMatchAnsweredWithReferrerKeepsItsMethod() throws {
-        XCTAssertEqual(try decode("referrer").matchMethod, .androidReferrer)
+        XCTAssertEqual(try decode("referrer").matchMethod, .referrer)
         XCTAssertEqual(try decode("android_referrer").matchMethod, .androidReferrer)
     }
 
     // conformance: WL-S46
     func testEveryKnownMethodStillRoundTripsItsRawValue() {
-        let all: [MatchMethod] = [.installToken, .androidReferrer, .deviceId, .linkOpen, .probabilistic]
+        let all: [MatchMethod] = [.installToken, .androidReferrer, .referrer, .deviceId, .linkOpen, .probabilistic]
 
         for method in all {
             XCTAssertEqual(MatchMethod(rawValue: method.rawValue), method)

@@ -91,7 +91,7 @@ final class WarpLinkConfigureTests: XCTestCase {
     // MARK: - SDK Version
 
     func testSdkVersionIsExposed() {
-        XCTAssertEqual(WarpLink.sdkVersion, "1.4.1")
+        XCTAssertEqual(WarpLink.sdkVersion, "1.5.0")
     }
 
     // MARK: - Reconfiguration

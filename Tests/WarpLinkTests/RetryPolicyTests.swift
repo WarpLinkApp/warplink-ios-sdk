@@ -22,7 +22,7 @@ final class RetryPolicyTests: XCTestCase {
         // `.cancelled` is what a supersede or a reconfigure causes on purpose,
         // but it is ALSO what the OS reports for a connection that died while
         // the app was suspended: a live tap reusing that connection fails this
-        // way too (warplink-i7oa). `isRetryable` cannot tell the two apart, and
+        // way too. `isRetryable` cannot tell the two apart, and
         // it does not need to: `BoundedRetry` already asks `isCurrent()` before
         // it ever asks this, so a superseded or abandoned attempt never reaches
         // here with a chance to retry. Whatever does reach here is still

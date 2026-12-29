@@ -91,9 +91,11 @@ extension Storage {
     var cachedAttribution: WarpLinkDeepLink? {
         get {
             guard let data = defaults.data(forKey: keys.cachedAttribution) else { return nil }
+            // Silent on purpose: a bad cache entry reads as no match and the next write replaces it.
             return try? JSONDecoder().decode(WarpLinkDeepLink.self, from: data)
         }
         set {
+            // An unencodable value clears the cache entry, the same as nil.
             if let value = newValue, let data = try? JSONEncoder().encode(value) {
                 defaults.set(data, forKey: keys.cachedAttribution)
             } else {

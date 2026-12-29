@@ -11,6 +11,10 @@ public enum WarpLinkError: Error, LocalizedError {
     /// API key was rejected by the server.
     case invalidApiKey
 
+    /// The API key is valid but tied to a different app than the one making
+    /// the request. Use the SDK key created for this app.
+    case keyAppMismatch
+
     /// Network request failed with an underlying error.
     case networkError(Error)
 
@@ -39,6 +43,8 @@ public enum WarpLinkError: Error, LocalizedError {
             return "API key must start with 'wl_live_' or 'wl_test_' followed by 32 alphanumeric characters."
         case .invalidApiKey:
             return "The provided API key is invalid."
+        case .keyAppMismatch:
+            return "This SDK key belongs to a different app. Use the SDK key created for this app, under Keys > SDK keys in the dashboard."
         case .networkError(let error):
             return "Network error: \(error.localizedDescription)"
         case .invalidURL:

@@ -357,6 +357,31 @@ final class APIClientAttributionTests: XCTestCase {
         waitForExpectations(timeout: 2)
     }
 
+    // conformance: WL-S77
+    func testEveryMatchRequestNamesItsSdkPlatformEvenWithNoTetherFields() {
+        MockURLProtocol.requestHandler = { request in
+            let bodyData = request.resolvedHTTPBody ?? Data()
+            let body = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
+            XCTAssertEqual(body?["sdk_platform"] as? String, "ios")
+
+            let response = HTTPURLResponse(
+                url: request.url!, statusCode: 200,
+                httpVersion: nil, headerFields: nil
+            )!
+            let data = try JSONSerialization.data(withJSONObject: ["matched": false])
+            return (response, data)
+        }
+
+        let exp = expectation(description: "completion")
+        client.matchAttribution(
+            signals: testSignals,
+            sdkVersion: "0.1.0",
+            deviceId: nil,
+            isReinstall: false
+        ) { _ in exp.fulfill() }
+        waitForExpectations(timeout: 2)
+    }
+
     func testDeviceIdExcludedWhenNil() {
         MockURLProtocol.requestHandler = { request in
             let bodyData = request.resolvedHTTPBody ?? Data()

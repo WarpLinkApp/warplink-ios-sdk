@@ -58,7 +58,7 @@ enum RetryPolicy {
             // 429, and statusCode 0 stands for "Invalid URL" and "No HTTP
             // response". None of those improve on a second attempt.
             return statusCode >= 500
-        case .notConfigured, .invalidApiKeyFormat, .invalidApiKey, .invalidURL,
+        case .notConfigured, .invalidApiKeyFormat, .invalidApiKey, .keyAppMismatch, .invalidURL,
              .linkNotFound, .passwordRequired, .decodingError:
             return false
         }
@@ -89,7 +89,7 @@ enum RetryPolicy {
             // it is what a supersede or a reconfigure causes on purpose, but it
             // is ALSO what the OS reports for a connection that died while the
             // app was suspended, and a live tap reusing that connection fails
-            // the same way (warplink-i7oa). This function cannot tell the two
+            // the same way. This function cannot tell the two
             // apart from the error alone, and it does not have to: `BoundedRetry`
             // already asks `isCurrent()` before it ever asks this, and a
             // supersede or a reconfigure bumps its generation BEFORE it cancels

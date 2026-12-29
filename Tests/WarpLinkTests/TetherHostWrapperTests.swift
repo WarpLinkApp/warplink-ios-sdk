@@ -10,18 +10,18 @@ final class TetherHostWrapperTests: TetherTestCase {
         return body["sdk_platform"] as? String
     }
 
-    // conformance: WL-S58
+    // conformance: WL-S58, WL-S77
     func testAnAppWithNoWrapperReportsIos() {
         XCTAssertEqual(platform(), "ios")
     }
 
-    // conformance: WL-S58
+    // conformance: WL-S58, WL-S77
     func testTheReactNativeBridgeReportsReactNative() {
         WarpLink.declareHostWrapper("react-native")
         XCTAssertEqual(platform(), "react-native")
     }
 
-    // conformance: WL-S58
+    // conformance: WL-S58, WL-S77
     func testTheFlutterPluginReportsFlutter() {
         WarpLink.declareHostWrapper("flutter")
         XCTAssertEqual(platform(), "flutter")
@@ -33,6 +33,7 @@ final class TetherHostWrapperTests: TetherTestCase {
         XCTAssertEqual(platform(), "react-native")
     }
 
+    // conformance: WL-S77
     func testAMatchRequestFromAWrapperCarriesItsName() throws {
         WarpLink.declareHostWrapper("flutter")
         let t = answering(ReferralWire.matched)

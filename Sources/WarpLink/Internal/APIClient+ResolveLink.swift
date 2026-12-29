@@ -120,7 +120,7 @@ extension APIClient {
             // A 403 is either a rejected key or a password protected link, and
             // only the body's error code tells them apart.
             return .failure(
-                errorCode(in: data) == passwordRequiredCode ? .passwordRequired : .invalidApiKey
+                APIErrorBody(data: data).code == passwordRequiredCode ? .passwordRequired : .invalidApiKey
             )
         case 401:
             return .failure(.invalidApiKey)
@@ -132,18 +132,6 @@ extension APIClient {
                 message: "Unexpected status code"
             ))
         }
-    }
-
-    /// The API's error code, from the documented `{"error":{"code":...}}` body.
-    /// Nil when the refusal carried no body, or one this SDK cannot read: a
-    /// malformed refusal must degrade to the generic mapping, never throw.
-    private static func errorCode(in data: Data?) -> String? {
-        guard let data = data,
-              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-              let error = json["error"] as? [String: Any] else {
-            return nil
-        }
-        return error["code"] as? String
     }
 
     private static func decodeResolveLinkBody(

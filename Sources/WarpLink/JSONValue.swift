@@ -111,6 +111,7 @@ extension JSONValue {
 public extension JSONValue {
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
+        // Each `try?` probes one candidate type; the final else throws if none fits.
         if container.decodeNil() {
             self = .null
         } else if let value = try? container.decode(Bool.self) {

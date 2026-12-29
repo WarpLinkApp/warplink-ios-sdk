@@ -38,7 +38,7 @@ extension WarpLink {
     /// Cancelling matters as much as the generation does. A cancelled request
     /// fails with `URLError(.cancelled)`, the same code the OS reports for a
     /// live connection that died in the background, so `RetryPolicy` retries it
-    /// on its own (warplink-i7oa). What stops THIS run from retrying is the
+    /// on its own. What stops THIS run from retrying is the
     /// generation bump above happening before the cancel below: by the time the
     /// cancellation's completion runs, `isCurrentTap` for this generation is
     /// already false, and `BoundedRetry` asks that before it ever asks

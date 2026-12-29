@@ -113,6 +113,7 @@ public struct WarpLinkDeepLink: Codable, Sendable, Equatable {
         matchGuaranteed =
             try container.decodeIfPresent(Bool.self, forKey: .matchGuaranteed) ?? false
         attributionId = try container.decodeIfPresent(String.self, forKey: .attributionId)
+        // Forward compatible: a value this SDK does not know reads as absent, not as a decode failure.
         matchMethod = try? container.decodeIfPresent(MatchMethod.self, forKey: .matchMethod)
         evidenceClass = try? container.decodeIfPresent(EvidenceClass.self, forKey: .evidenceClass)
         replayState = try? container.decodeIfPresent(ReplayState.self, forKey: .replayState)

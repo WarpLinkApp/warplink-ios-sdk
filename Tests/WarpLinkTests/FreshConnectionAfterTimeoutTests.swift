@@ -14,7 +14,7 @@ import XCTest
 ///
 /// A timeout is the only failure that says the connection may be dead. A 5xx
 /// arrived over it, so it is working, and dropping it would only buy a new
-/// handshake. Bead: warplink-qr6k.
+/// handshake.
 final class FreshConnectionAfterTimeoutTests: XCTestCase {
 
     private let apiKey = "wl_test_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
@@ -260,7 +260,7 @@ final class ConnectionTrackingTransport: HTTPTransport {
         case answer(Int, [String: Any])
         /// What the OS reports for a connection that died while the app was
         /// suspended: the request fails on its own, never through this SDK's
-        /// own `.cancel()`. Bead: warplink-i7oa.
+        /// own `.cancel()`.
         case failCancelled
     }
 

@@ -39,6 +39,7 @@ final class KeychainPendingStore: ReferralPendingStore {
             return nil
         }
         guard let data = read() else { return nil }
+        // An unreadable record is cleared below, so it cannot block every later redemption.
         guard let record = try? JSONDecoder().decode(PendingRedemption.self, from: data) else {
             clear()
             return nil
@@ -48,6 +49,7 @@ final class KeychainPendingStore: ReferralPendingStore {
 
     @discardableResult
     func save(_ record: PendingRedemption) -> Bool {
+        // Failure is reported through the Bool result, not thrown.
         guard let data = try? JSONEncoder().encode(record) else { return false }
         guard write(data), installMarkers.mark(name) else { return false }
         return true

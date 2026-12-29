@@ -70,7 +70,7 @@ Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.4.1")
+    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.5.0")
 ]
 ```
 
