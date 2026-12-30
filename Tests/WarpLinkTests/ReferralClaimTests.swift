@@ -99,6 +99,7 @@ final class ReferralClaimTests: ReferralTestCase {
         XCTAssertEqual(body["install_id"] as? String, installId)
         XCTAssertEqual(body["recovery_token"] as? String, liveToken)
         XCTAssertEqual(body["platform"] as? String, "ios")
+        XCTAssertEqual(body["installation_id"] as? String, storage.installationId)
     }
 
     func testTheTokenAReferralLinkOpenHandedOutRidesOnTheClaim() throws {

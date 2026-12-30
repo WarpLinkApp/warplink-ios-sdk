@@ -28,7 +28,8 @@ enum SDKEnvironment {
     static var schedule: (TimeInterval, @escaping () -> Void) -> Void = liveSchedule
 
     /// Runs `work` after `delay` seconds and hands back a handle that calls it
-    /// off. The fourth boundary: each attempt's own watchdog.
+    /// off. The fourth boundary: each attempt's own watchdog, and the limit on a
+    /// call's wait for the deferred check.
     ///
     /// Deliberately NOT `schedule`, even though both are delays. A test closes
     /// `schedule` by running its work AT ONCE, which is right for a wait between

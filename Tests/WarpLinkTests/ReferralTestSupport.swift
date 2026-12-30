@@ -131,13 +131,15 @@ class ReferralTestCase: XCTestCase {
         return storage
     }
 
-    /// Serves key validation, and `route` for the referral paths.
+    /// Serves key validation, and `route` for the attribution, referral and
+    /// conversion paths.
     func transport(
         route: @escaping (URLRequest) -> (Data?, URLResponse?, Error?)
     ) -> InlineTransport {
         InlineTransport { request in
             let path = request.url?.path ?? ""
-            if path.contains("/attribution/match") || path.contains("/referrals/") {
+            let routed = ["/attribution/match", "/referrals/", "/conversions"]
+            if routed.contains(where: path.contains) {
                 return route(request)
             }
             return ReferralWire.answer(200, ["valid": true, "domains": ["aplnk.to"]], for: request)

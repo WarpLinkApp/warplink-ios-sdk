@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reading the answers of the two referral routes.
+/// Reading the answers of the two referral routes and of `/conversions`.
 enum ReferralHTTP {
 
     static let tokenExpiredCode = "RECOVERY_TOKEN_EXPIRED"

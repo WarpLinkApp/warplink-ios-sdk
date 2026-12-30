@@ -25,7 +25,7 @@ Opt-out by default: a single `configure(apiKey:options:)` with an `onLink` sink 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.5.0")
+    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.6.0")
 ]
 ```
 
@@ -42,7 +42,13 @@ Then add `"WarpLink"` to your target's dependencies:
 
 Everything is on by default. Configure once with a single `onLink` sink, then add one host hook to hand the SDK incoming links.
 
-### 1. Configure with one sink
+### 1. Add the Associated Domains capability
+
+In Xcode, add the Associated Domains capability with `applinks:yourapp.aplnk.to`. `yourapp.aplnk.to` stands for your app's link address. Find it in the dashboard: open the app, then **App configuration**. Apps made before app addresses also keep `aplnk.to`. Add `applinks:aplnk.to` for them too.
+
+Pass `linkDomains: ["yourapp.aplnk.to"]` to `WarpLinkOptions` below, so a link resolves on the first launch.
+
+### 2. Configure with one sink
 
 `onLink` receives every resolved link: cold-start, warm-start, and deferred (first-install). Tell them apart with `deepLink.isDeferred`. Only a real match or an error reaches `onLink`; a deferred check that finds no match is suppressed and never dispatched to the sink. A background deferred check that cannot finish, for example on a launch with no network, retries by itself on a later launch, after a wait that grows with each failure.
 
@@ -87,7 +93,7 @@ The deferred deep link check fires automatically from `configure()`. There is no
 
 **From SDK 1.4.0,** the `onLink` parameter is `@MainActor`, so your handler can call your own main-actor code and compile under Swift 6 without `MainActor.assumeIsolated`. Calling `configure` again with the same key and options keeps the running session and only takes the new `onLink`.
 
-### 2. Deliver incoming Universal Links (one hook)
+### 3. Deliver incoming Universal Links (one hook)
 
 Pick whichever fits your app. All are one line.
 
@@ -184,11 +190,26 @@ Two other read modes exist. Set `tetherReadMode` in `WarpLinkOptions`:
 
 `readTether` works in every mode. A test code (`wl1t_`) is accepted and recorded nowhere. `WarpLink.lastTetherTestReceipt` holds its receipt for a test screen.
 
+## Signups and free trials
+
+Tell WarpLink when a person creates an account or starts a free trial, so it counts for the link their install came from. Make each call when it happens, not at app launch:
+
+```swift
+// After a new account is created
+WarpLink.signedUp(userId: user.warpLinkId)
+
+// After a free trial starts
+WarpLink.trialStarted(userId: user.warpLinkId)
+```
+
+`userId` is your own stable id for that person, 1 to 128 characters, never an email. A call made while the first-launch check is still open waits for it, up to 15 seconds, so do not block your next screen on the answer. If your app already calls `claimReferral` when an account is created, that call counts the signup, so do not add `signedUp`. See [`trialStarted`](docs/api-reference.md#trialstarteduseridcompletion) for the answers.
+
 ## Features
 
 - **Universal Link handling** with custom-domain support. Declare your domain in `WarpLinkOptions.linkDomains` or a `WarpLinkDomains` Info.plist array and it resolves from the first launch. See the [Integration Guide](docs/integration-guide.md).
 - **Deferred deep links**: route users to specific content even after an App Store install, with an attempt/retry model that survives an offline launch and runs again after a reinstall. See [Deferred Deep Links](docs/deferred-deep-links.md).
-- **Install attribution**: server-side probabilistic matching with confidence scores, plus an IDFV repeat check that recognizes an install asking again. See [Attribution](docs/attribution.md).
+- **Install attribution**: an exact match from a [Tether](https://warplink.app/docs/tether) code or referral invitation, else server-side probabilistic matching with confidence scores. An IDFV repeat check recognizes an install asking again. See [Attribution](docs/attribution.md).
+- **Referral invitations**: `redeemInvitation` and `claimReferral` credit a referral. See [the referrals guide](https://warplink.app/docs/guides/referrals).
 - **No ATT required**: uses IDFV (exempt from App Tracking Transparency), no IDFA, no prompts.
 - **No swizzling**: you keep control of your delegates; the SDK never patches `UIApplication`.
 - **Zero dependencies**: built entirely on Apple frameworks (Foundation, UIKit, Security).
@@ -208,7 +229,7 @@ Two other read modes exist. Set `tetherReadMode` in `WarpLinkOptions`:
 
 ## Links
 
-- [WarpLink Dashboard](https://warplink.app)
+- [WarpLink Dashboard](https://dash.warplink.app)
 - [Changelog](CHANGELOG.md)
 
 ## License

@@ -4,12 +4,12 @@ How the WarpLink iOS SDK communicates with the WarpLink platform. This overview 
 
 ## Link Creation
 
-Developers create links via the [WarpLink dashboard](https://warplink.app) or the [REST API](https://api.warplink.app/v1). Each link has:
+Developers create links via the [WarpLink dashboard](https://dash.warplink.app) or the [REST API](https://api.warplink.app/v1). Each link has:
 
-- A **short URL** (e.g., `https://aplnk.to/abc123`)
+- A **short URL** (e.g., `https://yourapp.aplnk.to/abc123`, on your app's own address. Apps made before app addresses also keep `aplnk.to`)
 - A **destination URL**: where the user should end up
 - An optional **iOS deep link URL** (e.g., `myapp://product/123`)
-- Optional **custom parameters**: arbitrary key-value data attached to the link
+- Optional **custom parameters**: the query parameters of the link's destination URL
 
 When a link is created, it's stored in the database and cached at the edge for sub-10ms resolution globally.
 
@@ -40,7 +40,7 @@ When iOS opens your app via a Universal Link:
 ```
 iOS opens your app with the URL
     → Your app hands the URL to the SDK (WarpLink.open / .continue, or handleDeepLink)
-    → SDK validates the host is a known WarpLink domain (aplnk.to + your declared and verified domains)
+    → SDK validates the host is a known WarpLink domain (aplnk.to + your app's address and other declared and verified domains)
     → SDK extracts the slug from the URL path
     → SDK calls GET /links/resolve/{slug}?domain={host}
     → API returns link data (destination, iOS URL, custom params)
@@ -73,6 +73,8 @@ User installs and opens the app
     → SDK marks attribution complete and caches the result
     → Your app routes the user to the intended content
 ```
+
+A [Tether](https://warplink.app/docs/tether) code, which the tapped page copies to the clipboard, or a [referral invitation](https://warplink.app/docs/guides/referrals) the person pastes, gives an exact match instead of an estimate.
 
 ## SDK Internals
 

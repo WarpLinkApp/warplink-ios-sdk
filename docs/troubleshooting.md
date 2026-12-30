@@ -10,7 +10,7 @@ Common issues and solutions when integrating the WarpLink iOS SDK.
 
 ### Associated Domains entitlement missing
 
-Verify that `applinks:aplnk.to` is added in your Xcode target under **Signing & Capabilities > Associated Domains**.
+Verify that `applinks:yourapp.aplnk.to` is added in your Xcode target under **Signing & Capabilities > Associated Domains**. `yourapp.aplnk.to` stands for your app's link address. Find it in the dashboard: open the app, then **App configuration**. Apps made before app addresses also keep `aplnk.to`.
 
 ### AASA not configured in dashboard
 
@@ -22,11 +22,11 @@ Your iOS app must be registered in the WarpLink dashboard (**Apps**) with the co
 
 ### Link not registered
 
-Ensure the link exists and is active in the WarpLink dashboard. Expired or disabled links will not open the app.
+Ensure the link exists and is active in the WarpLink dashboard. A tap on a bad link can still open your app. The SDK then returns `.linkNotFound` for a deleted or turned-off link, and `.serverError` with status 410 for an expired link.
 
 ### Domain mismatch
 
-The SDK recognizes `aplnk.to`, any domain you declare locally (`WarpLinkOptions.linkDomains` or the `WarpLinkDomains` Info.plist array), and your org's verified custom domains fetched from `/sdk/validate` on `configure()`. A URL on a host that isn't in that set returns `.invalidURL`. If you're testing a custom domain, declare it locally and confirm it is verified and live in the dashboard.
+The SDK recognizes `aplnk.to`, any domain you declare locally, such as your app's `yourapp.aplnk.to` address (`WarpLinkOptions.linkDomains` or the `WarpLinkDomains` Info.plist array), and your org's verified custom domains fetched from `/sdk/validate` on `configure()`. A URL on a host that isn't in that set returns `.invalidURL`. If you're testing a custom domain, declare it locally and confirm it is verified and live in the dashboard.
 
 ### Apple Developer portal
 
@@ -35,7 +35,7 @@ Verify that the **Associated Domains** capability is enabled for your App ID in 
 ### Verify AASA is served correctly
 
 ```bash
-curl -s https://aplnk.to/.well-known/apple-app-site-association | python3 -m json.tool
+curl -s https://yourapp.aplnk.to/.well-known/apple-app-site-association | python3 -m json.tool
 ```
 
 Look for your app's bundle ID and team ID in the `applinks.details` array. If they're missing, check your app registration in the WarpLink dashboard.
@@ -52,7 +52,7 @@ Look for your app's bundle ID and team ID in the `applinks.details` array. If th
 
 Install attribution requires an **SDK key**. An API key cannot record installs, whatever scopes it holds, so the attribution request is rejected with `403` and surfaces as `.invalidApiKey`. Telltale symptom: deep links resolve normally, `isApiKeyValid` is `true`, but no installs appear in your dashboard.
 
-Create one in the dashboard under **API Keys** > **SDK key**, then pass it to `WarpLink.configure()`.
+In the dashboard, go to **Keys** > **SDK keys** and click **Create SDK key**. Pass the key to `WarpLink.configure()`.
 
 ### SDK not configured
 
@@ -135,7 +135,7 @@ Users on shared networks (corporate VPNs, university Wi-Fi, carrier-grade NAT) m
 
 ### Time zone or language changes
 
-The enriched match key uses the device's preferred language and timezone offset. A user who changes either between click and install (or crosses a timezone) may match with lower confidence.
+The enriched match key uses the device's preferred language and time zone. A user who changes either between click and install (or crosses a timezone) may match with lower confidence.
 
 ---
 
@@ -147,10 +147,10 @@ The enriched match key uses the device's preferred language and timezone offset.
 
 ### URL host is not one of your WarpLink domains
 
-The SDK recognizes `aplnk.to`, the domains you declare locally, and your org's **verified custom domains** fetched from `/sdk/validate` on `configure()`. A URL whose host isn't in that set returns `.invalidURL` (and `open(_:)` returns `false`).
+The SDK recognizes `aplnk.to`, the domains you declare locally (such as your app's `yourapp.aplnk.to` address), and your org's **verified custom domains** fetched from `/sdk/validate` on `configure()`. A URL whose host isn't in that set returns `.invalidURL` (and `open(_:)` returns `false`).
 
 If a custom-domain link isn't recognized:
-- **Declare the domain locally.** The server's list arrives over the network, so on a first launch, or on a launch with no connectivity, it is not there yet. Pass `WarpLinkOptions(linkDomains: ["links.yourbrand.com"])`, or add a `WarpLinkDomains` array of strings to your Info.plist. A declared domain works from the moment `configure()` returns.
+- **Declare the domain locally.** The server's list arrives over the network, so on a first launch, or on a launch with no connectivity, it is not there yet. Pass `WarpLinkOptions(linkDomains: ["yourapp.aplnk.to", "links.yourbrand.com"])`, or add a `WarpLinkDomains` array of strings to your Info.plist. A declared domain works from the moment `configure()` returns.
 - Confirm the domain is **verified and live** in the dashboard (unverified domains aren't returned by the server, though a declared one still works).
 - Check the spelling. Entries are trimmed and lowercased, and a full URL is reduced to its host, but `www.` is significant: `www.yourbrand.com` and `yourbrand.com` are different hosts.
 - Make sure the domain is also listed in your **Associated Domains** entitlement (`applinks:go.yourbrand.com`), or iOS won't open your app for it in the first place.
@@ -164,7 +164,7 @@ The Apple App Site Association (AASA) file tells iOS which apps can handle Unive
 ### Check AASA content
 
 ```bash
-curl -s https://aplnk.to/.well-known/apple-app-site-association | python3 -m json.tool
+curl -s https://yourapp.aplnk.to/.well-known/apple-app-site-association | python3 -m json.tool
 ```
 
 ### Expected structure
@@ -221,7 +221,7 @@ All SDK log messages are prefixed with `[WarpLink]` in the Xcode console.
 - `"WARNING: API key rejected by server (invalid or revoked)..."`: printed even without debug logging; `WarpLink.isApiKeyValid` is `false`
 
 **Universal Links:**
-- `"Resolving Universal Link: https://aplnk.to/abc123"`: link resolution started
+- `"Resolving Universal Link: https://yourapp.aplnk.to/abc123"`: link resolution started
 - `"Resolved link: abc123"`: link resolved successfully
 
 **Deferred deep links:**
@@ -242,7 +242,7 @@ If Universal Links aren't working, double-check your Xcode entitlements configur
 1. Select your app target in Xcode
 2. Go to **Signing & Capabilities** tab
 3. Ensure **Associated Domains** is listed as a capability
-4. The `applinks:aplnk.to` entry should be present
+4. The `applinks:yourapp.aplnk.to` entry should be present (Apps made before app addresses also keep `aplnk.to` as `applinks:aplnk.to`)
 5. Verify **Automatically manage signing** is enabled, or manually update your provisioning profile
 
 ### Provisioning Profile

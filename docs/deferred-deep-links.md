@@ -25,7 +25,7 @@ Without deferred deep links, the user would land on your default home screen wit
 5. **First launch**: On `configure()`, the SDK collects raw device signals (preferred language, timezone, IDFV) and posts them to `/attribution/match`
 6. **Match result**: The server computes the match key (adding the request IP) and returns a `WarpLinkDeepLink` with `isDeferred: true`, delivered to `onLink`
 
-The SDK sends only `accept_language` + `timezone` + `timezone_offset` + `app_bundle_id` + optional `device_id` (IDFV). The `timezone` field is the IANA zone name (e.g. `America/Toronto`), new in 1.1.0; the offset stays as the fallback key for older SDKs. See [Attribution](attribution.md) for the full signal set.
+The match signals are `accept_language`, `timezone` and `timezone_offset`. The request also names the app and the install, and carries `device_id` (IDFV) when there is one. A [Tether](https://warplink.app/docs/tether) code or a referral invitation gives an exact match instead of an estimate. The `timezone` field is the IANA zone name (e.g. `America/Toronto`), new in 1.1.0; the offset stays as the fallback key for older SDKs. See [Attribution](attribution.md) for the full signal set.
 
 ## Automatic vs manual
 
@@ -93,6 +93,7 @@ The match confidence depends on the matching method and time elapsed since the c
 
 | Scenario | Confidence | Match Type |
 |----------|------------|------------|
+| Tether code or referral invitation | 1.0 | `deterministic` |
 | IDFV repeat check (app was previously installed) | The stored install's own score | The stored install's own type |
 | Probabilistic match, < 1 hour since click | 0.85 | `probabilistic` |
 | Probabilistic match, < 3 hours since click | 0.65 | `probabilistic` |

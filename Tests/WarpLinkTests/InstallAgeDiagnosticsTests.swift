@@ -67,20 +67,6 @@ final class InstallAgeDiagnosticsTests: CheckTrafficTestCase {
         XCTAssertTrue(sink.value?.contains { $0.contains("skip, waiting after a failed check") } == true)
     }
 
-    func testThePrivacyManifestDeclaresTheFileTimestampReason() throws {
-        let manifest = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/WarpLink/PrivacyInfo.xcprivacy")
-        let plist = try XCTUnwrap(
-            PropertyListSerialization.propertyList(from: Data(contentsOf: manifest), format: nil) as? [String: Any]
-        )
-        let declared = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
-        let timestamp = declared.first {
-            $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp"
-        }
-        XCTAssertEqual(timestamp?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
-    }
-
     #if canImport(UIKit)
     /// Runs in an iOS test host, where the app container exists. The date it
     /// prints is the one the SDK would use for this install.

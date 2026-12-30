@@ -7,15 +7,15 @@ Firebase Dynamic Links was deprecated on August 25, 2025. This guide walks you t
 | Firebase Dynamic Links | WarpLink |
 |----------------------|----------|
 | Dynamic Links | Links |
-| Firebase console | [WarpLink dashboard](https://warplink.app) |
+| Firebase console | [WarpLink dashboard](https://dash.warplink.app) |
 | `FirebaseCore` + `FirebaseDynamicLinks` SDKs | `WarpLink` SDK (single package) |
-| `yourapp.page.link` domain | `aplnk.to` domain |
+| `yourapp.page.link` domain | `yourapp.aplnk.to` address (your app's own) |
 | `DynamicLinks.dynamicLinks()` | `WarpLink` (static methods) |
-| Link parameters (social metadata, analytics) | Link fields (destination, iOS URL, custom params) |
+| Link parameters (social metadata, analytics) | Link fields (destination, iOS URL) |
 
 ## Step 1: Recreate Your Links
 
-Recreate your Firebase Dynamic Links as WarpLink links via the [dashboard](https://warplink.app) or the [REST API](https://api.warplink.app/v1).
+Recreate your Firebase Dynamic Links as WarpLink links via the [dashboard](https://dash.warplink.app) or the [REST API](https://api.warplink.app/v1).
 
 ### Parameter Mapping
 
@@ -26,15 +26,15 @@ Recreate your Firebase Dynamic Links as WarpLink links via the [dashboard](https
 | `ibi` (iOS bundle ID) | Configured per-app in dashboard |
 | `ifl` (iOS fallback link) | `ios_fallback_url` |
 | `efr` (skip preview page) | N/A (WarpLink uses 302 redirects by default) |
-| `st` / `sd` / `si` (social metadata) | OG tags on destination page |
-| Custom parameters | `custom_params` JSON object |
+| `st` / `sd` / `si` (social metadata) | `og_title`, `og_description` and `og_image_url` on the link |
+| Custom parameters | Query parameters on `destination_url` |
 
 ### Via Dashboard
 
 1. Go to **Links** > **Create Link**
 2. Set the destination URL
 3. Add iOS deep link URL if needed (e.g., `myapp://path`)
-4. Add any custom parameters
+4. Add custom values as query parameters on the destination URL
 
 ### Via API
 
@@ -45,9 +45,9 @@ curl -X POST https://api.warplink.app/v1/links \
   -H "Authorization: Bearer wl_live_YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "destination_url": "https://yourapp.com/product/123",
-    "ios_url": "myapp://product/123",
-    "custom_params": { "referrer": "campaign_spring" }
+    "app_id": "YOUR_APP_ID",
+    "destination_url": "https://yourapp.com/product/123?referrer=campaign_spring",
+    "ios_url": "myapp://product/123"
   }'
 ```
 
@@ -70,7 +70,7 @@ Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.5.0")
+    .package(url: "https://github.com/WarpLinkApp/warplink-ios-sdk", from: "1.6.0")
 ]
 ```
 
@@ -95,7 +95,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 **WarpLink:**
 
-`configure()` takes an **SDK key**, created in the dashboard under **API Keys** > **SDK key**. An API key is a separate credential: it resolves deep links but cannot record installs.
+`configure()` takes an **SDK key**, created in the dashboard: go to **Keys** > **SDK keys** and click **Create SDK key**. An API key is a separate credential: it resolves deep links but cannot record installs.
 
 ```swift
 import WarpLink
@@ -140,8 +140,10 @@ applinks:yourapp.page.link
 
 **WarpLink:**
 ```
-applinks:aplnk.to
+applinks:yourapp.aplnk.to
 ```
+
+`yourapp.aplnk.to` stands for your app's link address. Find it in the dashboard: open the app, then **App configuration**. Apps made before app addresses also keep `aplnk.to`. Add `applinks:aplnk.to` for them too.
 
 Also update the capability in the [Apple Developer portal](https://developer.apple.com) if you manage provisioning profiles manually.
 
@@ -253,9 +255,9 @@ After migration, verify each flow works:
 - [ ] **API key validates**: check for `[WarpLink] API key validated successfully`
 - [ ] **Universal Links open the app**: tap a WarpLink URL on a physical device
 - [ ] **Deep link resolves**: `handleDeepLink` returns a `WarpLinkDeepLink` with the correct destination
-- [ ] **Custom parameters are preserved**: check `deepLink.customParams` matches what you configured
+- [ ] **Custom parameters are preserved**: check that a tapped link's `deepLink.customParams` holds the destination URL's query parameters
 - [ ] **Deferred deep links work**: delete the app, click a link, install, launch, verify the match arrives. The completion marker is scoped to one install, so a plain delete-and-reinstall re-runs attribution. See [Troubleshooting](troubleshooting.md#first-launch-already-completed).
-- [ ] **AASA is correct**: `curl https://aplnk.to/.well-known/apple-app-site-association` shows your app's bundle ID and team ID
+- [ ] **AASA is correct**: `curl https://yourapp.aplnk.to/.well-known/apple-app-site-association` shows your app's bundle ID and team ID
 - [ ] **Error handling works**: test with an invalid URL, expired link, and no connectivity
 - [ ] **Old Firebase code is fully removed**: no remaining `import FirebaseCore` or `import FirebaseDynamicLinks`
 - [ ] **Build succeeds**: clean build with no Firebase dependencies

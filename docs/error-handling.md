@@ -21,7 +21,7 @@ WarpLink.configure(apiKey: "wl_live_yoursdkkeyhere000000000000000000")
 
 **When:** The SDK key passed to `configure()` does not match the expected format: `wl_live_` or `wl_test_` followed by exactly 32 alphanumeric characters.
 
-**Fix:** Verify your SDK key in the [WarpLink dashboard](https://warplink.app) under **API Keys**. Ensure you're copying the full key.
+**Fix:** Verify your SDK key in the [WarpLink dashboard](https://dash.warplink.app) under **Keys** > **SDK keys**. Ensure you're copying the full key.
 
 **Note:** This error surfaces through the `onLink` sink: `configure()` dispatches `WarpLinkError.invalidApiKeyFormat` to `onLink` and always logs a `[WarpLink] WARNING:` line (even without `debugLogging`), then stays unconfigured.
 
@@ -34,8 +34,8 @@ WarpLink.configure(apiKey: "wl_live_yoursdkkeyhere000000000000000000")
 **Fix:**
 1. Confirm you are using an **SDK key**, not an API key. Only an SDK key can record install attribution, so an API key with `links:read` still passes `/sdk/validate` and resolves links while every attribution call comes back `403`
 2. Check that the key in your build matches the one shown in the dashboard. A stale or partially copied key can still pass local format validation and then be rejected by the server
-3. Verify the key is still active in the dashboard under **API Keys**
-4. Generate a new key if the current one was revoked
+3. Verify the key is still active in the dashboard under **Keys** > **SDK keys**
+4. If it was revoked, click **Create SDK key** to make a new one
 
 ---
 
@@ -89,16 +89,19 @@ case .failure(let error):
 
 | Status Code | Meaning | Action |
 |-------------|---------|--------|
-| 401 | Unauthorized | Check the key you passed to `configure()` |
-| 403 | Forbidden | A password protected link returns `.passwordRequired`, otherwise confirm it is an SDK key, not an API key |
+| 410 | Link expired | Tell the person the link has expired |
 | 429 | Rate limited | Retry after delay |
 | 500 | Server error | Retry later, report if persistent |
 | 503 | Service unavailable | Retry later |
 
+401 and 403 never arrive here. They are `.invalidApiKey`, `.keyAppMismatch` or `.passwordRequired`. The SDK retries a resolve or deferred check once by itself when a 429 asks for a wait of 5 seconds or less.
+
 ```swift
 case .failure(let error):
     if case .serverError(let statusCode, let message) = error {
-        if statusCode == 429 {
+        if statusCode == 410 {
+            // The link has expired. Tell the person.
+        } else if statusCode == 429 {
             // Rate limited. Retry after a delay.
         } else if statusCode >= 500 {
             // Server issue: retry later
@@ -110,12 +113,12 @@ case .failure(let error):
 
 ### `.invalidURL`
 
-**When:** A URL passed to `handleDeepLink(_:completion:)` is not a recognized WarpLink Universal Link. The SDK recognizes `aplnk.to`, the domains you declare via `WarpLinkOptions.linkDomains` or the `WarpLinkDomains` Info.plist array, and your org's verified custom domains fetched from `/sdk/validate` on `configure()`.
+**When:** A URL passed to `handleDeepLink(_:completion:)` is not a recognized WarpLink Universal Link. The SDK recognizes `aplnk.to`, the domains you declare (such as your app's `yourapp.aplnk.to` address) via `WarpLinkOptions.linkDomains` or the `WarpLinkDomains` Info.plist array, and your org's verified custom domains fetched from `/sdk/validate` on `configure()`.
 
-**Fix:** Verify the URL host is `aplnk.to`, a domain you declared locally, or one of your verified custom domains. A domain that is only fetched from the server is unknown until that request answers, so declare yours locally if a link has to resolve on a first launch.
+**Fix:** Verify the URL host is your app's address, `aplnk.to`, a domain you declared locally, or one of your verified custom domains. A domain that is only fetched from the server is unknown until that request answers, so declare yours locally if a link has to resolve on a first launch.
 
 ```swift
-// Pass WarpLink URLs (aplnk.to or a verified custom domain) to handleDeepLink.
+// Pass WarpLink URLs (your app's address or a custom domain) to handleDeepLink.
 // A URL on an unrecognized host comes back as .invalidURL.
 WarpLink.handleDeepLink(url) { result in
     // ...
@@ -126,11 +129,11 @@ WarpLink.handleDeepLink(url) { result in
 
 ### `.linkNotFound`
 
-**When:** The link slug does not exist, or the link has been deactivated or expired (HTTP 404).
+**When:** The link slug does not exist, or the link has been deleted or turned off (HTTP 404). An expired link is different: it answers HTTP 410 and arrives as `.serverError` with status code 410.
 
 **Fix:**
-1. Verify the link exists in the [WarpLink dashboard](https://warplink.app)
-2. Check that the link is active (not expired or disabled)
+1. Verify the link exists in the [WarpLink dashboard](https://dash.warplink.app)
+2. Check that the link is active (not turned off)
 3. Ensure the slug in the URL matches
 
 ---
@@ -187,7 +190,9 @@ func handleWarpLinkError(_ error: WarpLinkError) {
         }
 
     case .serverError(let statusCode, _):
-        if statusCode == 429 {
+        if statusCode == 410 {
+            showAlert("This link has expired.")
+        } else if statusCode == 429 {
             // Rate limited. Back off.
             retryAfterDelay()
         } else {
@@ -199,7 +204,7 @@ func handleWarpLinkError(_ error: WarpLinkError) {
         break
 
     case .linkNotFound:
-        // Link deleted or expired
+        // Link deleted or turned off
         showAlert("This link is no longer available.")
 
     case .passwordRequired:

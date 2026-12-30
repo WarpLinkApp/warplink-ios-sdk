@@ -10,11 +10,13 @@
 	<array>
 		<dict>
 			<!-- IDFV (UIDevice.identifierForVendor) collected for first-party
-			     install attribution and deterministic re-engagement matching. -->
+			     install attribution and deterministic re-engagement matching. Linked,
+			     because the server keeps it on the install that a signup, a
+			     free trial or an invitation is stored with. -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -28,17 +30,34 @@
 			     deletion and a restore, sent with the attribution request and
 			     retained on the install record, so it is collected rather than
 			     used only to service the request. It routes a returning user
-			     back to the content they tapped; it is not app usage telemetry
-			     and is not joined to an identity. -->
+			     back to the content they tapped; it is not app usage
+			     telemetry. -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<!-- The app's own id for a person, which signedUp, claimReferral and
+			     trialStarted send. The server stores it with the install, so
+			     a signup or a free trial counts for the link the install came
+			     from. -->
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 	</array>

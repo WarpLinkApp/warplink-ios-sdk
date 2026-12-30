@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-30
+
+### Added
+
+- **`WarpLink.signedUp(userId:completion:)`.** Reports that a person created an account, so
+  the signup counts for the link the install came from. It makes the same report
+  as `claimReferral`, under a clearer name for apps without referral links. An
+  app that already calls `claimReferral` when an account is created needs no
+  change.
+- **`WarpLink.trialStarted(userId:completion:)`.** Reports that a person started
+  a free trial, so the trial counts for the link the install came from. Call it
+  when the trial starts, not at app launch. It answers `.counted`,
+  `.alreadyCounted` or `.notCounted`, and the completion is optional. A call
+  made while the first-launch check is still open waits for it, up to 15
+  seconds, so do not block your next screen on the answer. With debug logging
+  on, the SDK logs why a trial was not counted.
+
+### Changed
+
+- `claimReferral` also sends the SDK's installation id, so a signup can be
+  counted when the install has no stored match yet.
+- The privacy manifest declares the user id your app passes to `signedUp`,
+  `claimReferral` and `trialStarted` (`NSPrivacyCollectedDataTypeUserID`): linked to identity,
+  not used for tracking, for App Functionality and Analytics.
+- The privacy manifest declares the device ID and the reinstall flag as linked to
+  identity, because they are stored with the same install as the user id. Update
+  your App Store privacy answers if they say "not linked".
+
+### Fixed
+
+- A claim made while the first-launch check was still open was sent without the
+  install it matched. `claimReferral` now waits for that check to answer or
+  fail, at most 15 seconds, then sends. With no check in progress it sends at
+  once.
+- An `installerId` with characters outside the basic plane, such as emoji, is
+  now measured as the server measures it (UTF-16 units). An id the server would
+  refuse fails without a request.
+
 ## [1.5.0] - 2026-12-29
 
 ### Added

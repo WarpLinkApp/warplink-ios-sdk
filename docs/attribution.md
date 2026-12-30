@@ -1,12 +1,18 @@
 # Install Attribution
 
-WarpLink uses two tiers of attribution matching to connect app installs and opens to the links that drove them. The SDK collects a small set of raw device signals and sends them to the WarpLink API, which computes the match key server-side (using the request IP) and determines the match.
+WarpLink connects app installs and opens to the links that drove them, trying exact matching methods first. The SDK collects a small set of raw device signals and sends them to the WarpLink API, which computes the match key server-side (using the request IP) and determines the match.
 
 ## Overview
 
 When a user interacts with a WarpLink URL, the platform captures signals from the click. When the app opens (or is installed and opened for the first time), the SDK sends raw device signals. The **server** computes a match key from both sides and determines whether there's a match. The SDK never hashes anything locally and never sends a precomputed match key or an IP address.
 
 The result is returned as a `WarpLinkDeepLink` with `matchType`, `matchConfidence`, and `matchGuaranteed` properties.
+
+## Tether and referral invitations (exact)
+
+[Tether](https://warplink.app/docs/tether) carries a tapped link through the App Store on the clipboard: the page the person tapped copies a short code, and the SDK reads it after the install. A [referral invitation](https://warplink.app/docs/guides/referrals) is a code that a friend's link copies and the new person pastes in your app.
+
+Both give an exact match: `matchType` is `.deterministic`, the confidence is 1.0 and `matchGuaranteed` is `true`. You turn Tether on in the dashboard. It needs SDK 1.4.0 or later, and `tetherReadMode` sets when the SDK reads the clipboard.
 
 ## Repeat Check (IDFV)
 
@@ -22,7 +28,7 @@ The result is returned as a `WarpLinkDeepLink` with `matchType`, `matchConfidenc
 
 IDFV (Identifier for Vendor) is a UUID unique to the combination of your app and the device. It's the same across all apps from the same vendor on a single device. It does not require any user permission and is **exempt from App Tracking Transparency (ATT)**.
 
-The SDK reads IDFV via `UIDevice.current.identifierForVendor` and includes it as `device_id` in attribution requests. If the server finds an install already stored for that IDFV, it returns that install with its own match type and confidence. The IDFV check is a repeat check, not an install match: it never turns a probabilistic match into a guaranteed one, and `matchGuaranteed` stays `false` unless the original match was guaranteed. It does not answer a reinstall the SDK reports as one; that install falls through to the probabilistic tier. The App Store passes nothing through an install, so every first install on iOS is matched in the probabilistic tier.
+The SDK reads IDFV via `UIDevice.current.identifierForVendor` and includes it as `device_id` in attribution requests. If the server finds an install already stored for that IDFV, it returns that install with its own match type and confidence. The IDFV check is a repeat check, not an install match: it never turns a probabilistic match into a guaranteed one, and `matchGuaranteed` stays `false` unless the original match was guaranteed. It does not answer a reinstall the SDK reports as one; that install falls through to the probabilistic tier. The App Store passes nothing through an install, so a first install without a Tether code or invitation is matched in the probabilistic tier.
 
 ## Probabilistic Matching (Enriched Match Key)
 
@@ -97,7 +103,7 @@ The `WarpLinkDeepLink` returned to `onLink` (or by `handleDeepLink` / `checkDefe
 
 ### `matchGuaranteed` Is Not a Credential
 
-`matchGuaranteed` is `true` only when the match came from a deterministic signal. On iOS no first install is deterministic, because the App Store passes nothing through an install, and the IDFV never upgrades a match. Use it, like `matchConfidence`, to pick the destination to route to, not to authenticate the user. A probabilistic match is an estimate from device signals, namely the IP address and language, with time zone when available. Use it to route the user, not to identify them. `matchGuaranteed` is false for probabilistic matches, however high the score. Authenticate the user and check authorization separately before showing private data or doing anything sensitive, guaranteed match or not.
+`matchGuaranteed` is `true` only when the match came from a deterministic signal. On iOS a first install is deterministic only when the SDK reads a Tether code or the person pastes a referral invitation. The IDFV never upgrades a match. Use it, like `matchConfidence`, to pick the destination to route to, not to authenticate the user. A probabilistic match is an estimate from device signals, namely the IP address and language, with time zone when available. Use it to route the user, not to identify them. `matchGuaranteed` is false for probabilistic matches, however high the score. Authenticate the user and check authorization separately before showing private data or doing anything sensitive, guaranteed match or not.
 
 ```swift
 if deepLink.matchGuaranteed {
@@ -184,12 +190,18 @@ into your app's privacy report automatically. It declares:
   `ProcessInfo.systemUptime` reading behind the deep-link dedupe window. It
   measures elapsed time between two dispatches inside one run. The value is
   never persisted and never leaves the device, which is what `35F9.1` requires.
+- `NSPrivacyAccessedAPICategoryFileTimestamp`, reason `C617.1`, for the creation
+  date of your app's own container, which tells the SDK how old this install is.
+  The date is never sent.
 - `NSPrivacyCollectedDataTypeDeviceID` for the IDFV.
 - `NSPrivacyCollectedDataTypeOtherDataTypes` for the reinstall flag.
+- `NSPrivacyCollectedDataTypeUserID` for the id you pass to `signedUp`,
+  `claimReferral` and `trialStarted`.
 
-Both collected types are declared as not linked to identity and not used for
-tracking, with purpose App Functionality. `NSPrivacyTracking` is `false` and
-`NSPrivacyTrackingDomains` is empty.
+All three are declared as linked to identity, because WarpLink stores them with
+the same install. The user ID has the purposes App Functionality and Analytics.
+The device ID and the reinstall flag have the purpose App Functionality. None of the three is used for tracking.
+`NSPrivacyTracking` is `false` and `NSPrivacyTrackingDomains` is empty.
 
 Your own App Privacy answers in App Store Connect still cover your whole app.
 The manifest tells Apple what this SDK contributes; it does not fill your form in
